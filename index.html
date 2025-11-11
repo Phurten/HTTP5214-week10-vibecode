@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VibeCode - Coders' Snakes & Ladders</title>
+  <style>
+    :root{
+      --bg: #ffe7fa;
+      --card: #fff6e0;
+      --accent: #ff7b54;
+      --accent2: #ffd36e;
+      --muted: #7e5a9b;
+      --board: #ffe7fa;
+      --cell1: #ffe7fa;
+      --cell2: #ffd36e;
+      --cell3: #b5ead7;
+      --cell4: #ffdac1;
+      --cell5: #c7ceea;
+    }
+    *{
+      box-sizing:border-box;
+      font-family:'Comic Sans MS', 'Comic Sans', 'Baloo 2', 'Fredoka One', 'Quicksand', 'Arial Rounded MT Bold', cursive, sans-serif;
+    }
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#ffe7fa 0%,#ffd36e 100%);
+      color:#4b2e83;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .wrap{
+      width:100vw;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;
+    }
+    header h1{
+      font-size:2.2rem;
+      color:var(--accent);
+      font-family:'Fredoka One','Comic Sans MS',cursive,sans-serif;
+      letter-spacing:2px;
+      margin-bottom:8px;
+    }
+    .game{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;}
+    .board-wrap{
+      background:#fff;
+      padding:18px;
+      border-radius:0;
+      border:3px solid #bbb;
+      box-shadow:none;
+    }
+    .board{
+      width:700px;height:700px;
+      display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:0;
+      background:#fff;
+      padding:0;
+      border-radius:0;
+      border:3px solid #bbb;
+      box-shadow:none;
+    }
+    .cell{
+      background: #fff;
+      display:flex;flex-direction:column;justify-content:center;align-items:center;
+      font-size:28px;
+      border-radius:0;
+      position:relative;
+      border:1.5px solid #bbb;
+      box-shadow:none;
+      min-width:0;min-height:0;
+      transition:none;
+    }
+    .cell:nth-child(even){
+      background: #f7f7f7;
+    }
+    .cell .num{
+      opacity:1;
+      font-size:20px;
+      font-weight:bold;
+      color:#444;
+      margin-bottom:0;
+    }
+    .token{
+      width:38px;height:38px;border-radius:50%;position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:700;border:2px solid #fff;box-shadow:none;
+    }
+    .players-list{
+      background:var(--card);
+      padding:18px 20px;
+      border-radius:18px;
+      min-height:60px;
+      margin-bottom:10px;
+      border:2px solid var(--accent2);
+      box-shadow:0 2px 8px #ffd36e33;
+    }
+    .player-row{
+      display:flex;align-items:center;gap:16px;padding:12px 0;border-radius:12px;font-size:20px;
+    }
+    .player-swatch{
+      width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #ffd36e33;
+    }
+    .active{outline:3px solid var(--accent);background:var(--accent2);}
+    .log{
+      height:120px;overflow:auto;padding:16px;background:var(--card);border-radius:14px;font-size:17px;margin:0;border:2px solid var(--accent2);box-shadow:0 1px 4px #ffd36e33;
+    }
+    .dice{
+      width:130px;height:130px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffd36e 80%);
+      display:flex;align-items:center;justify-content:center;font-size:48px;margin:18px auto;color:var(--accent);border:4px solid var(--accent2);overflow:hidden;box-shadow:0 2px 16px 0 #ffd36e55;transition:top 0.2s,left 0.2s,transform 0.2s;position:absolute;z-index:2;
+    }
+    .dice img{width:110px;height:110px;display:block;}
+    .start-setup{display:flex;flex-direction:column;gap:16px;}
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,211,110,0.4);z-index:10;}
+    .card{background:#fff6e0;padding:32px 24px;border-radius:18px;width:420px;box-shadow:0 2px 16px #ffd36e55;}
+    .q-options{display:flex;flex-direction:column;gap:18px;margin-top:18px}
+    .btn{
+      padding:18px 28px;
+      border-radius:14px;
+      border:none;
+      background:var(--accent);
+      color:#fff;
+      font-size:22px;
+      font-family:'Fredoka One','Comic Sans MS',cursive,sans-serif;
+      font-weight:700;
+      box-shadow:0 2px 8px #ffd36e55;
+      margin:4px 0;
+      transition:background 0.2s,transform 0.1s;
+    }
+    .btn:hover{background:var(--accent2);color:#ff7b54;transform:scale(1.07);}
+    footer{margin-top:18px;color:var(--muted);font-size:18px;text-align:center;}
+    .small{font-size:16px;color:var(--muted)}
+    .bottom-bar{width:100%;max-width:700px;display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:32px;margin-top:32px;}
+    .console-area{flex:2;min-width:0;}
+    .menu-area{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:18px;}
+    input[type=text]{font-size:20px;padding:12px 10px;border-radius:10px;border:2px solid var(--accent2);background:#fff6e0;color:#4b2e83;box-shadow:0 1px 4px #ffd36e33;}
+    select{font-size:20px;padding:10px 8px;border-radius:10px;border:2px solid var(--accent2);background:#fff6e0;color:#4b2e83;box-shadow:0 1px 4px #ffd36e33;}
+    @media (max-width:1200px){.game{gap:0;}.board{width:100%;height:380px}.bottom-bar{max-width:100vw;}}
+    @media (max-width:900px){.game{gap:0;}.bottom-bar{flex-direction:column;align-items:stretch;gap:14px;max-width:100vw;}.menu-area{align-items:stretch;}}
+    @media (max-width:700px){.wrap{padding:0;}.game{gap:10px;}.board{width:100%;height:220px}.board-wrap{padding:6px;}.right{padding:10px;}.btn{font-size:18px;padding:12px 10px;}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>VibeCode — Coders' Snakes & Ladders</h1>
+    </header>
+
+    <div class="game">
+      <div class="board-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="small">First to reach 100 wins.</div>
+          <div class="small">Special squares: challenges (?), snakes (S), ladders (L)</div>
+        </div>
+        <div id="board" class="board"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div class="dice" id="dice" style="top:50%;left:50%;transform:translate(-50%,-50%);"><img id="diceImg" src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Alea_1.png" alt="dice" style="width:90px;height:90px;display:block;"></div>
+          <div style="flex:1;margin-left:8px">
+            <button id="rollBtn" class="btn">Roll</button>
+            <button id="nextBtn" style="margin-left:6px" class="btn">Next Turn</button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <div class="console-area">
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+      <div class="bottom-bar" style="margin-top:0;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start;">
+        <div class="menu-area" style="min-width:220px;max-width:260px;flex:1;">
+          <div class="players-list card" id="playersBox" style="margin-bottom:18px;">
+            <div class="small" style="font-weight:bold;margin-bottom:6px;">Players</div>
+            <div id="players"></div>
+          </div>
+        </div>
+        <div class="menu-area card" style="min-width:220px;max-width:320px;flex:1;">
+          <div class="small" style="font-weight:bold;margin-bottom:6px;">Game Setup</div>
+          <div style="margin-bottom:10px">
+            <label class="small">Number of Players</label>
+            <select id="numPlayers" style="width:100%;margin-top:4px;">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+          <div style="margin-bottom:10px">
+            <button id="setupBtn" class="btn" style="width:100%;">Edit Names</button>
+          </div>
+          <div class="start-setup" id="setupArea" style="margin-bottom:10px;">
+            <div class="small">Player Names</div>
+            <div id="nameInputs"></div>
+            <div style="margin-top:6px"><button id="startGame" class="btn" style="width:100%;">Start Game</button></div>
+          </div>
+        </div>
+      </div>
+      <footer style="margin-top:18px;color:var(--muted);font-size:15px;text-align:center;width:100%">Dice animates and shows a simple coding question when you land on challenge squares.</footer>
+    </div>
+  </div>
+
+  <!-- modal for questions -->
+  <div id="modal" class="modal" style="display:none">
+    <div class="card">
+      <div id="qText"></div>
+      <div class="q-options" id="qOpts"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:10px">
+        <button id="closeModal" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // game variables
+    const boardEl = document.getElementById('board');
+    const playersEl = document.getElementById('players');
+    const playersBox = document.getElementById('playersBox');
+    const diceEl = document.getElementById('dice');
+    const rollBtn = document.getElementById('rollBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const logEl = document.getElementById('log');
+    const modal = document.getElementById('modal');
+    const qText = document.getElementById('qText');
+    const qOpts = document.getElementById('qOpts');
+    const closeModal = document.getElementById('closeModal');
+    const numPlayersSel = document.getElementById('numPlayers');
+    const setupBtn = document.getElementById('setupBtn');
+    const nameInputs = document.getElementById('nameInputs');
+    const startGameBtn = document.getElementById('startGame');
+    const diceDiv = document.getElementById('dice');
+    const boardWrap = document.querySelector('.board-wrap');
+
+    let numPlayers = 2;
+    let players = [];
+    let current = 0;
+    let rolling = false;
+    let cells = [];
+
+    const colors = ['#10b981','#f59e0b','#ef4444','#60a5fa','#a78bfa'];
+
+    // snakes and ladders mapping
+    const ladders = {3:22,5:8,11:26,20:29,27:74,36:58,43:77,50:91,62:81};
+    const snakes = {17:4,19:7,21:9,54:34,64:60,87:24,95:72,99:78};
+    // challenge squares - landing here triggers question
+    const challenges = new Set([
+      3, 5, 6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 27, 28, 30, 32, 34, 36, 38, 41, 43, 45, 48, 50, 52, 55, 57, 60, 62, 64, 66, 68, 70, 73, 75, 77, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98
+    ]);
+
+    // few very simple HTML/CSS questions
+    const questions = [
+      {q:'Which tag is used for creating a paragraph in HTML?', opts:['<p>','<para>','<paragraph>'], a:0},
+      {q:'How do you include an external CSS file?', opts:["<link rel=\"stylesheet\" href=\"style.css\">","<script src=\"style.css\">","<css src=\"style.css\">"], a:0},
+      {q:'Which property changes text color in CSS?', opts:['color','font-color','text-color'], a:0},
+      {q:'How do you make a comment in HTML?', opts:['<!-- comment -->','// comment','/* comment */'], a:0},
+      {q:'Which HTML tag creates a link?', opts:['<a>','<link>','<url>'], a:0},
+      {q:'Which CSS property sets background color?', opts:['background-color','bgcolor','color-bg'], a:0},
+      {q:'Which tag is used for images?', opts:['<img>','<image>','<src>'], a:0},
+      {q:'How do you select an element with id "main" in CSS?', opts:['#main','.main','main'], a:0},
+      // More questions below
+      {q:'Which HTML tag is used for the largest heading?', opts:['<h1>','<heading>','<head>'], a:0},
+      {q:'How do you make text bold in HTML?', opts:['<b>','<strong>','<bold>'], a:0},
+      {q:'Which CSS property is used to change the font size?', opts:['font-size','text-size','size'], a:0},
+      {q:'How do you write a single-line comment in CSS?', opts:['/* comment */','// comment','<!-- comment -->'], a:0},
+      {q:'Which HTML tag is used to display a numbered list?', opts:['<ol>','<ul>','<li>'], a:0},
+      {q:'Which attribute is used for image source in HTML?', opts:['src','href','link'], a:0},
+      {q:'How do you center text in CSS?', opts:['text-align:center;','center-text:true;','align:center;'], a:0},
+      {q:'Which tag is used for a table row in HTML?', opts:['<tr>','<td>','<row>'], a:0},
+      {q:'How do you make a list with bullets in HTML?', opts:['<ul>','<ol>','<li>'], a:0},
+      {q:'Which CSS property adds space inside an element, between the content and border?', opts:['padding','margin','spacing'], a:0},
+      {q:'Which HTML tag is used for inserting a line break?', opts:['<br>','<lb>','<break>'], a:0},
+      {q:'How do you select all <p> elements in CSS?', opts:['p','*p','all.p'], a:0},
+      {q:'Which property sets the space outside an element in CSS?', opts:['margin','padding','border'], a:0},
+      {q:'How do you make text italic in HTML?', opts:['<i>','<italic>','<emphasis>'], a:0},
+      {q:'Which HTML tag is used for an unordered list?', opts:['<ul>','<ol>','<li>'], a:0},
+      {q:'Which CSS property sets the border color?', opts:['border-color','color-border','borderstyle'], a:0},
+      {q:'How do you link a JavaScript file in HTML?', opts:['<script src="file.js">','<js src="file.js">','<link rel="js" href="file.js">'], a:0},
+      {q:'Which tag is used for a table cell in HTML?', opts:['<td>','<tr>','<cell>'], a:0},
+      {q:'Which CSS property makes text underlined?', opts:['text-decoration','underline','font-style'], a:0},
+      {q:'How do you open a link in a new tab in HTML?', opts:['target="_blank"','newtab="true"','open="new"'], a:0},
+      {q:'Which HTML tag is used for a form input field?', opts:['<input>','<form>','<field>'], a:0},
+      {q:'Which CSS property rounds the corners of a box?', opts:['border-radius','corner-radius','round-corner'], a:0}
+    ];
+
+    // dice face images (public domain SVGs, white dice)
+    const diceFaces = [
+      'https://upload.wikimedia.org/wikipedia/commons/2/2c/Alea_1.png',
+      'https://upload.wikimedia.org/wikipedia/commons/4/46/Dice-2a-b.svg',
+      'https://upload.wikimedia.org/wikipedia/commons/2/2f/Alea_3.png',
+      'https://upload.wikimedia.org/wikipedia/commons/8/8d/Alea_4.png',
+      'https://upload.wikimedia.org/wikipedia/commons/5/55/Alea_5.png',
+      'https://upload.wikimedia.org/wikipedia/commons/f/f4/Alea_6.png'
+    ];
+    const diceImg = document.getElementById('diceImg');
+
+    function log(text){
+      const p = document.createElement('div');p.textContent = text;logEl.prepend(p);
+    }
+
+    function buildBoard(){
+      boardEl.innerHTML='';
+      cells = [];
+      // create cells 100 to 1 but layout should snake left-right
+      let dir = -1; // -1 because we'll push and then reverse
+      for(let r=9;r>=0;r--){
+        const rowStart = r*10+1;
+      }
+      // build coordinates array for positions 1..100 mapping to DOM cell
+      for(let i=100;i>=1;i--){
+        const div = document.createElement('div');div.className='cell';
+        const num = document.createElement('div');num.className='num';num.textContent=i;div.appendChild(num);
+        // mark ladders/snakes/challenges
+        if(ladders[i]){
+          // Use a ladder emoji for universal compatibility
+          const ladderSpan = document.createElement('span');
+          ladderSpan.textContent = '🪜';
+          ladderSpan.title = 'Ladder to ' + ladders[i];
+          ladderSpan.style.position = 'absolute';
+          ladderSpan.style.left = '50%';
+          ladderSpan.style.top = '50%';
+          ladderSpan.style.transform = 'translate(-50%,-50%)';
+          ladderSpan.style.fontSize = '2.1em';
+          ladderSpan.style.opacity = '0.92';
+          ladderSpan.style.pointerEvents = 'none';
+          ladderSpan.style.zIndex = '1';
+          div.appendChild(ladderSpan);
+        }
+        if(snakes[i]){
+          // Use a snake emoji for universal compatibility
+          const snakeSpan = document.createElement('span');
+          snakeSpan.textContent = '🐍';
+          snakeSpan.title = 'Snake to ' + snakes[i];
+          snakeSpan.style.position = 'absolute';
+          snakeSpan.style.left = '50%';
+          snakeSpan.style.top = '50%';
+          snakeSpan.style.transform = 'translate(-50%,-50%)';
+          snakeSpan.style.fontSize = '2.1em';
+          snakeSpan.style.opacity = '0.88';
+          snakeSpan.style.pointerEvents = 'none';
+          snakeSpan.style.zIndex = '1';
+          div.appendChild(snakeSpan);
+        }
+        if(challenges.has(i)){
+          const c=document.createElement('div');c.textContent='?';c.style.position='absolute';c.style.right='6px';c.style.top='6px';c.style.opacity='0.85';div.appendChild(c);
+        }
+        div.dataset.index = i;
+        boardEl.appendChild(div);
+        cells[i]=div;
+      }
+      // we appended 100->1 which arranges top-left to bottom-right, that's fine visually.
+    }
+
+    function placeTokens(){
+      // clear previous tokens
+      document.querySelectorAll('.token').forEach(t=>t.remove());
+      players.forEach((p,idx)=>{
+        const pos = p.pos || 1;
+        const cell = cells[pos];
+        if(!cell) return;
+        const tok = document.createElement('div');tok.className='token';tok.style.background=colors[idx%colors.length];tok.style.left='50%';tok.style.top='50%';tok.style.transform='translate(-50%,-50%)';tok.textContent=idx+1;
+        tok.title = p.name;
+        // offset tokens within cell so multiple tokens visible
+        const offsetX = (idx%2)*22 - 11; const offsetY = Math.floor(idx/2)*14 - 6;
+        tok.style.transform = `translate(calc(-50% + ${offsetX}px), calc(-50% + ${offsetY}px))`;
+        cell.appendChild(tok);
+      });
+    }
+
+    function setupPlayersUI(){
+      playersEl.innerHTML='';
+      players.forEach((p,idx)=>{
+        const row = document.createElement('div');row.className='player-row';
+        if(idx===current) row.classList.add('active');
+        const sw = document.createElement('div');sw.className='player-swatch';sw.style.background=colors[idx%colors.length];
+        const name = document.createElement('div');
+        name.textContent = (p.name||('Player '+(idx+1))) + ' — ' + (p.pos||1);
+        name.style.flex='1';
+        // Score to the right
+        const score = document.createElement('div');
+        score.textContent = 'Score: ' + (p.score||0);
+        score.style.marginLeft = 'auto';
+        score.style.fontWeight = 'bold';
+        score.style.color = '#ff7b54';
+        row.appendChild(sw);
+        row.appendChild(name);
+        row.appendChild(score);
+        playersEl.appendChild(row);
+      });
+    }
+
+    function setupNamesInputs(){
+      nameInputs.innerHTML='';
+      for(let i=0;i<numPlayers;i++){
+        const inp = document.createElement('input');inp.type='text';inp.placeholder='Player '+(i+1);inp.id='name_'+i;inp.style.marginTop='6px';
+        nameInputs.appendChild(inp);
+      }
+    }
+
+    function startNewGame(){
+      players = [];
+      for(let i=0;i<numPlayers;i++){
+        const val = (document.getElementById('name_'+i)||{}).value || ('Player '+(i+1));
+        players.push({name:val,pos:1,score:0});
+      }
+      current = 0;
+      buildBoard();
+      placeTokens();
+      setupPlayersUI();
+      log('Game started with '+players.length+' players.');
+    }
+
+    // dice animation
+    function rollDiceAnim(){
+      return new Promise(res=>{
+        let t=0;rolling=true;rollBtn.disabled=true;nextBtn.disabled=true;
+        const boardRect = boardWrap.getBoundingClientRect();
+        const diceRect = diceDiv.getBoundingClientRect();
+        const minX = 10, minY = 10;
+        const maxX = boardWrap.offsetWidth - diceDiv.offsetWidth - 10;
+        const maxY = boardWrap.offsetHeight - diceDiv.offsetHeight - 10;
+        const iv = setInterval(()=>{
+          const n = Math.floor(Math.random()*6);
+          diceImg.src = diceFaces[n];
+          // move dice to random position within boardWrap
+          const randX = Math.random()*(maxX-minX)+minX;
+          const randY = Math.random()*(maxY-minY)+minY;
+          diceDiv.style.left = `${randX}px`;
+          diceDiv.style.top = `${randY}px`;
+          diceDiv.style.transform = '';
+        },80);
+        setTimeout(()=>{
+          clearInterval(iv);
+          const result = Math.floor(Math.random()*6);
+          diceImg.src = diceFaces[result];
+          // center dice after roll
+          diceDiv.style.left = '50%';
+          diceDiv.style.top = '50%';
+          diceDiv.style.transform = 'translate(-50%,-50%)';
+          rolling=false;rollBtn.disabled=false;nextBtn.disabled=false;res(result+1);
+        },800);
+      });
+    }
+
+    function movePlayer(idx,steps){
+      let p = players[idx];
+      let dest = p.pos + steps;
+      if(dest>100) dest = 100 - (dest-100); // bounce back
+      log(p.name + ' rolled ' + steps + ' -> ' + dest);
+      p.pos = dest;
+      // check ladder
+      if(ladders[p.pos]){
+        log('Ladder! climb to '+ladders[p.pos]);
+        p.pos = ladders[p.pos];
+      }
+      // check snake
+      if(snakes[p.pos]){
+        log('Oops snake! down to '+snakes[p.pos]);
+        p.pos = snakes[p.pos];
+      }
+      placeTokens();
+      setupPlayersUI();
+
+      // check challenge
+      if(challenges.has(p.pos)){
+        return askQuestion(idx);
+      }
+
+      // check win
+      if(p.pos>=100){
+        log(p.name+' wins!');
+        alert(p.name+' wins!');
+        rollBtn.disabled=true;nextBtn.disabled=true;
+      }
+
+      return Promise.resolve();
+    }
+
+    function askQuestion(playerIdx){
+      return new Promise(res=>{
+        const q = questions[Math.floor(Math.random()*questions.length)];
+        qText.textContent = q.q;
+        qOpts.innerHTML='';
+        q.opts.forEach((opt,i)=>{
+          const b = document.createElement('button');b.className='btn';b.style.background='transparent';b.style.border='1px solid rgba(255,255,255,0.04)';b.style.color='inherit';b.textContent=opt;b.onclick=()=>{
+            if(i===q.a){
+              // correct
+              modal.style.display='none';
+              log(players[playerIdx].name+' answered correctly and moves +3 bonus');
+              players[playerIdx].pos = Math.min(100, players[playerIdx].pos+3);
+              players[playerIdx].score = (players[playerIdx].score||0) + 1;
+              placeTokens();setupPlayersUI();
+              if(players[playerIdx].pos>=100){alert(players[playerIdx].name+' wins!');}
+              res(true);
+            } else {
+              modal.style.display='none';
+              log(players[playerIdx].name+' answered wrong and goes back to start!');
+              players[playerIdx].pos = 1;
+              res(false);
+              placeTokens();setupPlayersUI();
+            }
+          };
+          qOpts.appendChild(b);
+        });
+        modal.style.display='flex';
+        closeModal.onclick = ()=>{modal.style.display='none';res(false)};
+      });
+    }
+
+    // events
+    rollBtn.addEventListener('click',async ()=>{
+      if(rolling) return;
+      const r = await rollDiceAnim();
+      rollBtn.disabled=true;
+      await movePlayer(current,r);
+      // after move, if player won - disable
+      if(players[current].pos>=100) return;
+      // disable roll until next btn pressed
+    });
+
+    nextBtn.addEventListener('click',()=>{
+      if(players.length===0) return;
+      current = (current+1)%players.length;
+      setupPlayersUI();
+      rollBtn.disabled=false;
+      log("It's " + players[current].name + "'s turn.");
+    });
+
+    numPlayersSel.addEventListener('change',()=>{numPlayers = parseInt(numPlayersSel.value);setupNamesInputs();});
+    setupBtn.addEventListener('click',()=>{setupNamesInputs();document.getElementById('setupArea').scrollIntoView({behavior:'smooth'})});
+    startGameBtn.addEventListener('click',startNewGame);
+
+    // initial render
+    setupNamesInputs();
+    buildBoard();
+    // add some initial players default
+    players = [{name:'Player 1',pos:1},{name:'Player 2',pos:1}];
+    placeTokens();setupPlayersUI();
+
+    // small helper to allow keyboard space to roll
+    window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();rollBtn.click()}});
+  </script>
+</body>
+</html>
